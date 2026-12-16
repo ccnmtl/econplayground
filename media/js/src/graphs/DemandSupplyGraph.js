@@ -1,5 +1,8 @@
 import {Graph} from './Graph.js';
 
+// SVG layer for this graph's lines, clipped to the positive quadrant.
+const LINE_LAYER = 8;
+
 export class DemandSupplyGraph extends Graph {
     constructor(board, options, defaults) {
         super(board, options, defaults);
@@ -58,7 +61,40 @@ export class DemandSupplyGraph extends Graph {
         ];
     }
 
+    /**
+     * Lines are infinite, so hide whatever is drawn left of the
+     * y-axis or below the x-axis on LINE_LAYER.
+     */
+    clipLineLayer() {
+        const r = this.board.renderer;
+        const layer = r.layer?.[LINE_LAYER];
+        // make() runs again on the same board whenever the graph
+        // is re-rendered, so only set this up once.
+        if (!layer || !r.defs || layer.hasAttribute('clip-path')) {
+            return;
+        }
+
+        const clip = r.createPrim('clipPath', 'lineLayerClip');
+        const rect = r.createPrim('rect', 'lineLayerClipRect');
+        clip.appendChild(rect);
+        r.defs.appendChild(clip);
+        layer.setAttribute('clip-path', `url(#${clip.id})`);
+
+        const update = () => {
+            const [, x, y] = this.board.origin.scrCoords;
+            rect.setAttribute('x', x);
+            rect.setAttribute('y', 0);
+            rect.setAttribute(
+                'width', Math.max(0, this.board.canvasWidth - x));
+            rect.setAttribute('height', Math.max(0, y));
+        };
+        update();
+        this.board.on('boundingbox', update);
+    }
+
     make() {
+        this.clipLineLayer();
+
         if (this.options.shadow && this.options.gDisplayShadow) {
             // Display the initial curves set by the instructor.
             this.l1fShadow = this.board.create(
@@ -79,7 +115,7 @@ export class DemandSupplyGraph extends Graph {
                     strokeColor: this.shadowColor,
                     highlight: false,
                     fixed: true,
-                    layer: 4
+                    layer: LINE_LAYER
                 });
 
             this.l2fShadow = this.board.create(
@@ -100,7 +136,7 @@ export class DemandSupplyGraph extends Graph {
                     strokeColor: this.shadowColor,
                     highlight: false,
                     fixed: true,
-                    layer: 4
+                    layer: LINE_LAYER
                 });
 
             this.showIntersection(this.l1fShadow, this.l2fShadow, true);
@@ -129,7 +165,8 @@ export class DemandSupplyGraph extends Graph {
                 strokeColor: this.l1Color,
                 strokeWidth: 2,
                 fixed: this.areLinesFixed,
-                highlight: !this.areLinesFixed
+                highlight: !this.areLinesFixed,
+                layer: LINE_LAYER
             });
 
         this.l2 = this.board.create(
@@ -158,7 +195,8 @@ export class DemandSupplyGraph extends Graph {
                 strokeColor: this.l2Color,
                 strokeWidth: 2,
                 fixed: this.areLinesFixed,
-                highlight: !this.areLinesFixed
+                highlight: !this.areLinesFixed,
+                layer: LINE_LAYER
             });
 
         if (this.options.gShowIntersection) {
