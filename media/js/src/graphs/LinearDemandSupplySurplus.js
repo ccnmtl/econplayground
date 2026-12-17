@@ -451,10 +451,10 @@ export class LinearDemandSupplySurplus extends Graph {
             if (this.options.gShowIntersection) {
                 this.showIntersection(
                     this.l1, this.l3, false,
-                    'Q<sub>D</sub>');
+                    'Q<sub>S</sub>');
                 this.showIntersection(
                     this.l2, this.l3, false,
-                    'Q<sub>S</sub>');
+                    'Q<sub>D</sub>');
             }
         } else if (
             this.options.gFunctionChoice === 3 ||
@@ -480,10 +480,10 @@ export class LinearDemandSupplySurplus extends Graph {
             if (this.options.gShowIntersection) {
                 this.showIntersection(
                     this.l1, this.l3, false,
-                    'Q<sub>D</sub>');
+                    'Q<sub>S</sub>');
                 this.showIntersection(
                     this.l2, this.l3, false,
-                    'Q<sub>S</sub>');
+                    'Q<sub>D</sub>');
             }
         } else if (
             this.options.gFunctionChoice === 6 ||
