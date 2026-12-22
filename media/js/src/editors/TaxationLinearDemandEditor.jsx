@@ -88,7 +88,7 @@ export default class TaxationLinearDemandEditor extends React.Component {
                         rawLabel={true}
                         id="gA3"
                         value={this.props.gA3}
-                        min={0}
+                        min={-1500}
                         max={1500}
                         handler={handleFormUpdate.bind(this)} />
                 )}
@@ -99,7 +99,7 @@ export default class TaxationLinearDemandEditor extends React.Component {
                         rawLabel={true}
                         id="gA3"
                         value={this.props.gA3}
-                        min={0}
+                        min={-2}
                         max={2}
                         handler={handleFormUpdate.bind(this)} />
                 )}
