@@ -3,7 +3,7 @@ import EditableControl from '../form-components/EditableControl.jsx';
 import RangeEditor from '../form-components/RangeEditor.jsx';
 import AreaConfiguration from './AreaConfiguration.jsx';
 import { handleFormUpdate } from '../utils.js';
-import { getKatexEl } from '../katexUtils.jsx';
+import { getKatexEl, lineFunction } from '../katexUtils.jsx';
 
 export default class DemandSupplyEditor extends React.Component {
     render() {
@@ -13,19 +13,27 @@ export default class DemandSupplyEditor extends React.Component {
                 {getKatexEl('y=mx+b')}
                 <div className="col">
                     <div>
-                        {getKatexEl(`\\text{Orange: }y=${this.props.gLine1Slope}(x-2.5)+2.5`)}
+                        {getKatexEl(lineFunction(
+                            'Orange', this.props.gLine1Slope,
+                            this.props.gLine1OffsetY))}
                     </div>
                     <div>
-                        {getKatexEl(`\\text{Blue: }y=${this.props.gLine2Slope}(x-2.5)+2.5`)}
+                        {getKatexEl(lineFunction(
+                            'Blue', this.props.gLine2Slope,
+                            this.props.gLine2OffsetY))}
                     </div>
                 </div>
                 {this.props.gType === 13 && (
                     <div className="col">
                         <div>
-                            {getKatexEl(`\\text{Right Orange: }y=${this.props.gLine3Slope}(x-2.5)+2.5`)}
+                            {getKatexEl(lineFunction(
+                                'Right Orange', this.props.gLine3Slope,
+                                this.props.gLine3OffsetY))}
                         </div>
                         <div>
-                            {getKatexEl(`\\text{Right Blue: }y=${this.props.gLine4Slope}(x-2.5)+2.5`)}
+                            {getKatexEl(lineFunction(
+                                'Right Blue', this.props.gLine4Slope,
+                                this.props.gLine4OffsetY))}
                         </div>
                     </div>
                 )}
