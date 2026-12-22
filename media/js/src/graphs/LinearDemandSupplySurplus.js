@@ -143,6 +143,88 @@ const epsqbar = function(c, b, a, d, qbar) {
     return a + d * qbar;
 };
 
+/* Traded quantity under a production quota of qbar. */
+export const eqquota = function(c, b, a, d, qbar) {
+    return Math.min(qbar, eq(c, b, a, d));
+};
+
+/* Market price under a production quota of qbar: the price on the
+ * demand curve at the traded quantity. */
+export const epquota = function(c, b, a, d, qbar) {
+    return dp(c, b, eqquota(c, b, a, d, qbar));
+};
+
+/* Traded quantity and price under a minimum price (floor). */
+const floorOutcome = function(c, b, a, d, pmin) {
+    if (pmin > ep(c, b, a, d)) {
+        return {q: eqdmin(c, b, a, d, pmin), p: pmin};
+    }
+    return {q: eq(c, b, a, d), p: ep(c, b, a, d)};
+};
+
+/* Traded quantity and price under a maximum price (ceiling). */
+const ceilingOutcome = function(c, b, a, d, pmax) {
+    if (pmax < ep(c, b, a, d)) {
+        return {q: eqsmax(c, b, a, d, pmax), p: pmax};
+    }
+    return {q: eq(c, b, a, d), p: ep(c, b, a, d)};
+};
+
+/* Traded quantity and price under a production quota. */
+const quotaOutcome = function(c, b, a, d, qbar) {
+    return {
+        q: eqquota(c, b, a, d, qbar),
+        p: epquota(c, b, a, d, qbar)
+    };
+};
+
+/**
+ * Welfare at traded quantity q and price p, assuming the highest
+ * value buyers and lowest cost sellers make the trades.
+ *
+ * CS is the area between the demand curve and p, and PS the area
+ * between p and the supply curve, both from 0 to q. DWL is the
+ * total surplus lost relative to the market equilibrium.
+ */
+export const welfare = function(c, b, a, d, q, p) {
+    q = Math.max(0, q);
+    const csVal = ((c - p) + (dp(c, b, q) - p)) * q / 2;
+    const psVal = ((p - a) + (p - sp(a, d, q))) * q / 2;
+    const tsVal = csVal + psVal;
+    return {
+        cs: csVal,
+        ps: psVal,
+        ts: tsVal,
+        dwl: ts(c, b, a, d) - tsVal
+    };
+};
+
+/* Graph pane rows for a welfare analysis. */
+const welfareItems = function(w) {
+    return [
+        {
+            label: 'Consumer Surplus CS',
+            color: 'blue',
+            value: w.cs.toFixed(2)
+        },
+        {
+            label: 'Producer Surplus PS',
+            color: 'orange',
+            value: w.ps.toFixed(2)
+        },
+        {
+            label: 'Total Surplus TS',
+            color: 'red',
+            value: w.ts.toFixed(2)
+        },
+        {
+            label: 'Deadweight Loss DWL',
+            color: 'red',
+            value: w.dwl.toFixed(2)
+        }
+    ];
+};
+
 export class LinearDemandSupplySurplus extends Graph {
     static getRuleOptions() {
         return [
@@ -231,19 +313,19 @@ export class LinearDemandSupplySurplus extends Graph {
 
             lineItems = [
                 {
-                    label: 'Traded Quantity, <math><msubsup><mo>Q</mo><mn>S</mn><mn>min</mn></msubsup></math>',
-                    color: 'red',
-                    value: eqdmaxVal.toFixed(2)
-                },
-                {
-                    label: 'Desired Quantity Demanded, Q<sub>D</sub>',
+                    label: 'Traded Quantity, <math><msubsup><mo>Q</mo><mn>S</mn><mn>max</mn></msubsup></math>',
                     color: 'red',
                     value: eqsmaxVal.toFixed(2)
                 },
                 {
+                    label: 'Desired Quantity Demanded, Q<sub>D</sub>',
+                    color: 'red',
+                    value: eqdmaxVal.toFixed(2)
+                },
+                {
                     label: 'Shortage, Q<sub>D</sub>-Q<sub>S</sub>',
                     color: 'red',
-                    value: (eqsmaxVal - eqdmaxVal).toFixed(2)
+                    value: (eqdmaxVal - eqsmaxVal).toFixed(2)
                 }
             ];
         } else if (gFunctionChoice === 4) {
@@ -265,80 +347,48 @@ export class LinearDemandSupplySurplus extends Graph {
                         eqs(gA1, gA2, gA3, gA4, gA5) -
                             eqd(gA1, gA2, gA3, gA4, gA5)
                     ).toFixed(2)
-                },
-                {
-                    label: 'Consumer Surplus CS',
-                    color: 'blue',
-                    value: cs(gA1, gA2, gA3, gA4).toFixed(2)
-                },
-                {
-                    label: 'Producer Surplus PS',
-                    color: 'orange',
-                    value: ps(gA1, gA2, gA3, gA4).toFixed(2)
-                },
-                {
-                    label: 'Total Surplus TS',
-                    color: 'red',
-                    value: ts(gA1, gA2, gA3, gA4).toFixed(2)
-                },
-                {
-                    label: 'Deadweight Loss DWL',
-                    color: 'red',
-                    value: ts(gA1, gA2, gA3, gA4).toFixed(2)
                 }
             ];
+
+            const o = floorOutcome(gA1, gA2, gA3, gA4, gA5);
+            lineItems = lineItems.concat(
+                welfareItems(welfare(gA1, gA2, gA3, gA4, o.q, o.p)));
         } else if (gFunctionChoice === 5) {
             lineItems = [
                 {
-                    label: 'Traded Quantity, <math><msubsup><mo>Q</mo><mn>D</mn><mn>min</mn></msubsup></math>',
-                    color: 'red',
-                    value: eqd(gA1, gA2, gA3, gA4, gA5).toFixed(2)
-                },
-                {
-                    label: 'Desired Quantity Supplied, Q<sub>s</sub>',
+                    label: 'Traded Quantity, <math><msubsup><mo>Q</mo><mn>S</mn><mn>max</mn></msubsup></math>',
                     color: 'red',
                     value: eqs(gA1, gA2, gA3, gA4, gA5).toFixed(2)
+                },
+                {
+                    label: 'Desired Quantity Demanded, Q<sub>D</sub>',
+                    color: 'red',
+                    value: eqd(gA1, gA2, gA3, gA4, gA5).toFixed(2)
                 },
                 {
                     label: 'Shortage, Q<sub>D</sub>-Q<sub>S</sub>',
                     color: 'red',
                     value: (
-                        eqs(gA1, gA2, gA3, gA4, gA5) -
-                            eqd(gA1, gA2, gA3, gA4, gA5)
+                        eqd(gA1, gA2, gA3, gA4, gA5) -
+                            eqs(gA1, gA2, gA3, gA4, gA5)
                     ).toFixed(2)
-                },
-                {
-                    label: 'Consumer Surplus CS',
-                    color: 'blue',
-                    value: cs(gA1, gA2, gA3, gA4).toFixed(2)
-                },
-                {
-                    label: 'Producer Surplus PS',
-                    color: 'orange',
-                    value: ps(gA1, gA2, gA3, gA4).toFixed(2)
-                },
-                {
-                    label: 'Total Surplus TS',
-                    color: 'red',
-                    value: ts(gA1, gA2, gA3, gA4).toFixed(2)
-                },
-                {
-                    label: 'Deadweight Loss DWL',
-                    color: 'red',
-                    value: ts(gA1, gA2, gA3, gA4).toFixed(2)
                 }
             ];
+
+            const o = ceilingOutcome(gA1, gA2, gA3, gA4, gA5);
+            lineItems = lineItems.concat(
+                welfareItems(welfare(gA1, gA2, gA3, gA4, o.q, o.p)));
         } else if (gFunctionChoice === 6) {
             lineItems = [
                 {
                     label: 'Traded Quantity, <math><msubsup><mo>Q</mo><mn>D</mn><mn>quota</mn></msubsup></math>',
                     color: 'red',
-                    value: null
+                    value: eqquota(gA1, gA2, gA3, gA4, gA5).toFixed(2)
                 },
                 {
                     label: 'Market Price, P<sup>quota</sup>',
                     color: 'red',
-                    value: null
+                    value: epquota(gA1, gA2, gA3, gA4, gA5).toFixed(2)
                 }
             ];
         } else if (gFunctionChoice === 7) {
@@ -346,34 +396,18 @@ export class LinearDemandSupplySurplus extends Graph {
                 {
                     label: 'Traded Quantity, <math><msubsup><mo>Q</mo><mn>D</mn><mn>quota</mn></msubsup></math>',
                     color: 'red',
-                    value: eqd(gA1, gA2, gA3, gA4, gA5).toFixed(2)
+                    value: eqquota(gA1, gA2, gA3, gA4, gA5).toFixed(2)
                 },
                 {
                     label: 'Market Price, P<sup>quota</sup>',
                     color: 'red',
-                    value: eqs(gA1, gA2, gA3, gA4, gA5).toFixed(2)
-                },
-                {
-                    label: 'Consumer Surplus CS',
-                    color: 'blue',
-                    value: cs(gA1, gA2, gA3, gA4).toFixed(2)
-                },
-                {
-                    label: 'Producer Surplus PS',
-                    color: 'orange',
-                    value: ps(gA1, gA2, gA3, gA4).toFixed(2)
-                },
-                {
-                    label: 'Total Surplus TS',
-                    color: 'red',
-                    value: ts(gA1, gA2, gA3, gA4).toFixed(2)
-                },
-                {
-                    label: 'Deadweight Loss DWL',
-                    color: 'red',
-                    value: ts(gA1, gA2, gA3, gA4).toFixed(2)
+                    value: epquota(gA1, gA2, gA3, gA4, gA5).toFixed(2)
                 }
             ];
+
+            const o = quotaOutcome(gA1, gA2, gA3, gA4, gA5);
+            lineItems = lineItems.concat(
+                welfareItems(welfare(gA1, gA2, gA3, gA4, o.q, o.p)));
         }
 
         return lineItems;
@@ -526,8 +560,22 @@ export class LinearDemandSupplySurplus extends Graph {
 
 
             if (this.options.gShowIntersection) {
+                // The traded quantity is the quota when it's binding,
+                // and the equilibrium quantity otherwise. Mark where
+                // that quantity meets the demand curve.
+                const qQuota = eqquota(
+                    me.options.gA1, me.options.gA2, me.options.gA3,
+                    me.options.gA4, me.options.gA5);
+                const quotaLine = this.board.create('line', [
+                    [qQuota, 0], [qQuota, 1]
+                ], {
+                    visible: false,
+                    fixed: true,
+                    highlight: false
+                });
+
                 this.showIntersection(
-                    this.l1, this.l2, false, null,
+                    quotaLine, this.l2, false, null,
                     'P<sup>quota</sup>',
                     '<math><msubsup><mo>Q</mo><mn>D</mn><mn>quota</mn></msubsup></math>'
                 );
