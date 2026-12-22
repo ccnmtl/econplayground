@@ -192,13 +192,13 @@ export class InternationalTradeSmallEconomyGraph extends Graph {
                     label: 'Domestic Quantity Bought, ' +
                         InternationalTradeSmallEconomyGraph.qdhLabel,
                     color: 'red',
-                    value: eqd(gA1, gA2, gA3, gA4, gA5).toFixed(2)
+                    value: eqdt(gA1, gA2, gA3, gA4, gA5, gA6).toFixed(2)
                 },
                 {
                     label: 'Domestic Quantity Produced, ' +
                         InternationalTradeSmallEconomyGraph.qshLabel,
                     color: 'red',
-                    value: eqs(gA1, gA2, gA3, gA4, gA5).toFixed(2)
+                    value: eqst(gA1, gA2, gA3, gA4, gA5, gA6).toFixed(2)
                 },
                 {
                     label: 'Domestic Trade Balance, ' +
@@ -206,8 +206,8 @@ export class InternationalTradeSmallEconomyGraph extends Graph {
                         InternationalTradeSmallEconomyGraph.qdhLabel,
                     color: 'red',
                     value: (
-                        eqd(gA1, gA2, gA3, gA4, gA5) -
-                            eqs(gA1, gA2, gA3, gA4, gA5)
+                        eqdt(gA1, gA2, gA3, gA4, gA5, gA6) -
+                            eqst(gA1, gA2, gA3, gA4, gA5, gA6)
                     ).toFixed(2)
                 },
                 {
@@ -230,13 +230,13 @@ export class InternationalTradeSmallEconomyGraph extends Graph {
                     label: 'Domestic Quantity Bought, ' +
                         InternationalTradeSmallEconomyGraph.qdhLabel,
                     color: 'red',
-                    value: eqd(gA1, gA2, gA3, gA4, gA5).toFixed(2)
+                    value: eqdt(gA1, gA2, gA3, gA4, gA5, gA6).toFixed(2)
                 },
                 {
                     label: 'Domestic Quantity Produced, ' +
                         InternationalTradeSmallEconomyGraph.qshLabel,
                     color: 'red',
-                    value: eqs(gA1, gA2, gA3, gA4, gA5).toFixed(2)
+                    value: eqst(gA1, gA2, gA3, gA4, gA5, gA6).toFixed(2)
                 },
                 {
                     label: 'Domestic Trade Balance, ' +
@@ -244,8 +244,8 @@ export class InternationalTradeSmallEconomyGraph extends Graph {
                         InternationalTradeSmallEconomyGraph.qdhLabel,
                     color: 'red',
                     value: (
-                        eqd(gA1, gA2, gA3, gA4, gA5) -
-                            eqs(gA1, gA2, gA3, gA4, gA5)
+                        eqdt(gA1, gA2, gA3, gA4, gA5, gA6) -
+                            eqst(gA1, gA2, gA3, gA4, gA5, gA6)
                     ).toFixed(2)
                 },
                 {
@@ -256,12 +256,12 @@ export class InternationalTradeSmallEconomyGraph extends Graph {
                 {
                     label: 'Consumer Surplus CS',
                     color: 'blue',
-                    value: csw(gA1, gA2, gA3, gA4, gA5).toFixed(2)
+                    value: cswt(gA1, gA2, gA3, gA4, gA5, gA6).toFixed(2)
                 },
                 {
                     label: 'Producer Surplus PS',
                     color: 'orange',
-                    value: psw(gA1, gA2, gA3, gA4, gA5).toFixed(2)
+                    value: pswt(gA1, gA2, gA3, gA4, gA5, gA6).toFixed(2)
                 },
                 {
                     label: 'Domestic Tariff Revenue',
@@ -274,7 +274,7 @@ export class InternationalTradeSmallEconomyGraph extends Graph {
                 {
                     label: 'Total Surplus TS',
                     color: 'red',
-                    value: tsw(gA1, gA2, gA3, gA4, gA5).toFixed(2)
+                    value: tswt(gA1, gA2, gA3, gA4, gA5, gA6).toFixed(2)
                 },
                 {
                     label: 'Deadweight Loss DWL',
@@ -346,17 +346,39 @@ export class InternationalTradeSmallEconomyGraph extends Graph {
             }
         );
 
+        // With a tariff, domestic quantities are determined at the
+        // domestic price (world price + tariff), not the world price.
+        const hasTariff = this.options.gFunctionChoice >= 2;
+        const domesticPrice = hasTariff ?
+            this.options.gA5 + this.options.gA6 : this.options.gA5;
+
+        let priceLine = this.l3;
+        if (hasTariff) {
+            priceLine = this.board.create(
+                'functiongraph',
+                [positiveRange(() => domesticPrice), 0,
+                    this.options.gXAxisMax], {
+                    withLabel: false,
+                    dash: 2,
+                    strokeWidth: 2,
+                    strokeColor: this.l3Color,
+                    fixed: true,
+                    highlight: false
+                }
+            );
+        }
+
         const options = {
             showHorizLine: false
         };
 
         const i1 = this.showIntersection(
-            this.l1, this.l3, false,
+            this.l1, priceLine, false,
             InternationalTradeSmallEconomyGraph.qshLabel,
             null, null, false, false, 'red',
             options);
         const i2 = this.showIntersection(
-            this.l2, this.l3, false,
+            this.l2, priceLine, false,
             InternationalTradeSmallEconomyGraph.qdhLabel,
             null, null, false, false, 'red',
             options);
@@ -375,7 +397,7 @@ export class InternationalTradeSmallEconomyGraph extends Graph {
             this.options.gFunctionChoice === 3
            ) {
             // shapes
-            const gpPoint = makeInvisiblePoint(this.board, [0, this.options.gA5]);
+            const gpPoint = makeInvisiblePoint(this.board, [0, domesticPrice]);
             drawPolygon(this.board, [
                 i2,
                 makeInvisiblePoint(
