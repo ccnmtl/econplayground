@@ -313,7 +313,7 @@ export class LinearDemandSupplySurplus extends Graph {
 
             lineItems = [
                 {
-                    label: 'Traded Quantity, <math><msubsup><mo>Q</mo><mn>S</mn><mn>max</mn></msubsup></math>',
+                    label: 'Traded Quantity, <math><msubsup><mo>Q</mo><mn>S</mn><mn>min</mn></msubsup></math>',
                     color: 'red',
                     value: eqsmaxVal.toFixed(2)
                 },
@@ -356,14 +356,14 @@ export class LinearDemandSupplySurplus extends Graph {
         } else if (gFunctionChoice === 5) {
             lineItems = [
                 {
-                    label: 'Traded Quantity, <math><msubsup><mo>Q</mo><mn>S</mn><mn>max</mn></msubsup></math>',
+                    label: 'Traded Quantity, <math><msubsup><mo>Q</mo><mn>D</mn><mn>min</mn></msubsup></math>',
                     color: 'red',
                     value: eqs(gA1, gA2, gA3, gA4, gA5).toFixed(2)
                 },
                 {
-                    label: 'Desired Quantity Demanded, Q<sub>D</sub>',
+                    label: 'Desired Quantity Supplied, Q<sub>s</sub>',
                     color: 'red',
-                    value: eqd(gA1, gA2, gA3, gA4, gA5).toFixed(2)
+                    value: eqs(gA1, gA2, gA3, gA4, gA5).toFixed(2)
                 },
                 {
                     label: 'Shortage, Q<sub>D</sub>-Q<sub>S</sub>',
