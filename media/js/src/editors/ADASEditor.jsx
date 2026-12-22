@@ -3,7 +3,7 @@ import RangeEditor from '../form-components/RangeEditor.jsx';
 import EditableControl from '../form-components/EditableControl.jsx';
 import { handleFormUpdate } from '../utils.js';
 import Checkbox from '../form-components/Checkbox.jsx';
-import { getKatexEl } from '../katexUtils.jsx';
+import { getKatexEl, lineFunction } from '../katexUtils.jsx';
 
 export default class ADASEditor extends React.Component {
 
@@ -23,9 +23,15 @@ export default class ADASEditor extends React.Component {
     }
 
     render() {
-        const func1 = `\\text{Orange: } y = mx + b = ${this.props.gLine1Slope} (x - 2.5) + 2.5)`;
-        const func2 = `\\text{Blue: } y = mx + b = ${this.props.gLine2Slope} (x - 2.5) + 2.5`;
-        const func3 = `\\text{Green: } y = mx + b = ${this.props.gLine3Slope} (x - 2.5) + 2.5)`;
+        const func1 = lineFunction(
+            'Orange', this.props.gLine1Slope, this.props.gLine1OffsetY,
+            this.props.gLine1OffsetX, 'y = mx + b = ');
+        const func2 = lineFunction(
+            'Blue', this.props.gLine2Slope, this.props.gLine2OffsetY,
+            this.props.gLine2OffsetX, 'y = mx + b = ');
+        const func3 = lineFunction(
+            'Green', this.props.gLine3Slope, this.props.gLine3OffsetY,
+            this.props.gLine3OffsetX, 'y = mx + b = ');
 
         return (
             <div>
