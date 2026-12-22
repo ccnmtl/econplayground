@@ -4,6 +4,7 @@
 
 const path = require('path');
 const webpack = require('webpack');
+const MinimizerPlugin = require('minimizer-webpack-plugin');
 const ModuleScopePlugin = require('react-dev-utils/ModuleScopePlugin');
 const paths = require('./paths');
 const getClientEnvironment = require('./env');
@@ -95,6 +96,19 @@ module.exports = {
         ]
     },
     optimization: {
+        // Use Terser explicitly. As of webpack 5.114, the default JS
+        // minimizer is webpack's own built-in minifier (lib/javascript/jsMinify.js),
+        // which miscompiles react-dom-client in our vendor bundle: React
+        // silently never commits a render, so the graph editor (and every
+        // other React entry point) shows a blank page in production builds.
+        minimizer: [
+            new MinimizerPlugin({
+                minify: MinimizerPlugin.terserMinify,
+                minimizerOptions: {
+                    compress: {passes: 2}
+                }
+            })
+        ],
         splitChunks: {
             chunks: 'all',
             name: 'vendor'
