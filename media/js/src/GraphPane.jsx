@@ -1,5 +1,5 @@
 import {
-    eq, ep, cos, pos, tos, taxur, taxar, dwlu
+    taxOutcome, taxWelfare
 } from './graphs/TaxationLinearDemandSupplyGraph.js';
 import { getGraphClass } from './graphs/graphTypes.js';
 
@@ -21,52 +21,38 @@ export default function GraphPane({
     }
 
     if (gType === 23) {
-        let taxRevenue = null;
-        if (gToggle && gFunctionChoice === 0) {
-            taxRevenue = taxur(gA1, gLine2Slope, gA2, gLine1Slope, gA3).toFixed(2);
-        } else if (gToggle && gFunctionChoice === 1) {
-            taxRevenue = taxar(gA1, gLine2Slope, gA2, gLine1Slope, gA3).toFixed(2);
-        }
+        const taxType = gToggle ? gFunctionChoice : null;
+        const eqm = taxOutcome(gA1, gLine2Slope, gA2, gLine1Slope, gA3, null);
+        const w = taxWelfare(
+            gA1, gLine2Slope, gA2, gLine1Slope, gA3, taxType);
 
         return (
             <div className="mb-2">
                 <div className="ep-text-red">
-                    Equilibrium Quantity Q* = {
-                        eq(gA1, gLine2Slope, gA2, gLine1Slope).toFixed(2)
-                    }
+                    Equilibrium Quantity Q* = {eqm.q.toFixed(2)}
                 </div>
                 <div className="ep-text-red">
-                    Equilibrium Price P* = {
-                        ep(gA1, gLine2Slope, gA2, gLine1Slope).toFixed(2)
-                    }
+                    Equilibrium Price P* = {eqm.pd.toFixed(2)}
                 </div>
                 <div className="ep-text-blue">
-                    Consumer Surplus CS = {
-                        cos(gA1, gLine2Slope, gA2, gLine1Slope).toFixed(2)
-                    }
+                    Consumer Surplus CS = {w.cs.toFixed(2)}
                 </div>
                 <div className="ep-text-orange">
-                    Producer Surplus PS = {
-                        pos(gA1, gLine2Slope, gA2, gLine1Slope).toFixed(2)
-                    }
+                    Producer Surplus PS = {w.ps.toFixed(2)}
                 </div>
                 {gToggle && (
                     <>
                         <div className="ep-text-green">
-                            Tax Revenue T = {taxRevenue}
+                            Tax Revenue T = {w.revenue.toFixed(2)}
                         </div>
 
                         <div className="ep-text-red">
-                            Deadweight Loss DWL = {
-                                dwlu(gA1, gLine2Slope, gA2, gLine1Slope, gA3).toFixed(2)
-                            }
+                            Deadweight Loss DWL = {w.dwl.toFixed(2)}
                         </div>
                     </>
                 )}
                 <div className="ep-text-red">
-                    Total Surplus TS = {
-                        tos(gA1, gLine2Slope, gA2, gLine1Slope).toFixed(2)
-                    }
+                    Total Surplus TS = {w.ts.toFixed(2)}
                 </div>
             </div>
         );
