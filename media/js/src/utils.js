@@ -395,6 +395,12 @@ const displayGraphType = function(gType) {
         case 30:
             name = 'Monopoly - First-Degree Price Discrimination';
             break;
+        case 31:
+            name = 'International Trade - Small Economy';
+            break;
+        case 32:
+            name = 'International Trade - Large Economy';
+            break;
         default:
             break;
     }
