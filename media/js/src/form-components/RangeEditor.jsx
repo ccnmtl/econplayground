@@ -9,6 +9,21 @@ import MinMaxEditor from './MinMaxEditor.jsx';
  * to allow the user to override that value.
  */
 export default class RangeEditor extends React.Component {
+    constructor(props) {
+        super(props);
+
+        // While the user is typing in the number input, keep the raw
+        // text here so the field can be temporarily blank (or hold
+        // an incomplete value). null means "not editing": show
+        // this.props.value.
+        this.state = {
+            draft: null
+        };
+
+        this.validateInput = this.validateInput.bind(this);
+        this.onInputBlur = this.onInputBlur.bind(this);
+    }
+
     label() {
         if (!this.props.label) {
             return null;
@@ -24,13 +39,21 @@ export default class RangeEditor extends React.Component {
     }
 
     validateInput(e) {
-        if (e.target.value === null || e.target.value === '') {
+        const value = e.target.value;
+        this.setState({ draft: value });
+
+        if (value === null || value === '') {
             return;
         }
 
-        if (!isNaN(Number(e.target.value))) {
+        if (!isNaN(Number(value))) {
             return this.props.handler(e);
         }
+    }
+
+    onInputBlur() {
+        // Done editing: drop the draft and show the committed value.
+        this.setState({ draft: null });
     }
 
     render() {
@@ -124,8 +147,12 @@ export default class RangeEditor extends React.Component {
                                 type="number"
                                 id={this.props.id}
                                 data-id={this.props.id}
-                                value={this.props.value}
-                                onChange={this.validateInput.bind(this)}
+                                value={
+                                    this.state.draft !== null ?
+                                        this.state.draft : this.props.value
+                                }
+                                onChange={this.validateInput}
+                                onBlur={this.onInputBlur}
                                 step={Number(this.props.step) || 0.01}
                                 disabled={this.props.disabled}
                                 min={this.props.min}
